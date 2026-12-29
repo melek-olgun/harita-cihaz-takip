@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Harita Cihaz Takip</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Harita Cihaz Takip</h1>
+    <div class="stats">
+      <span>Toplam: <b id="totalCount">0</b></span>
+      <span class="online">Çevrimiçi: <b id="onlineCount">0</b></span>
+      <span class="offline">Çevrimdışı: <b id="offlineCount">0</b></span>
+    </div>
+  </header>
+
+  <main>
+    <aside>
+      <button id="addBtn">+ Cihaz Ekle</button>
+      <div id="deviceList"></div>
+    </aside>
+    <div id="map"></div>
+  </main>
+
+  <div id="modal" class="hidden">
+    <form id="deviceForm">
+      <h2>Cihaz Ekle</h2>
+      <input id="name" placeholder="Cihaz adı" required>
+      <input id="ip" placeholder="IP adresi" required>
+      <input id="province" placeholder="İl (örn: Antalya)" required>
+      <input id="district" placeholder="İlçe (örn: Muratpaşa)" required>
+      <input id="lat" placeholder="Enlem" required>
+      <input id="lng" placeholder="Boylam" required>
+      <select id="status">
+        <option value="online">Çevrimiçi</option>
+        <option value="offline">Çevrimdışı</option>
+      </select>
+      <button type="submit">Kaydet</button>
+      <button type="button" id="cancelBtn">Vazgeç</button>
+    </form>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
