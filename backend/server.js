@@ -1,6 +1,11 @@
 const http = require("http");
+const fs = require("fs");
+const path = require("path");
 
-let devices = [
+const DATA_DIR = process.env.DATA_DIR || "/data";
+const DATA_FILE = path.join(DATA_DIR, "devices.json");
+
+const seedDevices = [
   { name: "Karamürsel Sunucu", ip: "192.168.1.10", city: "Karamürsel / Kocaeli", lat: 40.6916, lng: 29.6155, status: "online" },
   { name: "Gölcük Sunucu", ip: "192.168.1.11", city: "Gölcük / Kocaeli", lat: 40.7167, lng: 29.8167, status: "online" },
   { name: "Başiskele Sunucu", ip: "192.168.1.12", city: "Başiskele / Kocaeli", lat: 40.7160, lng: 29.9360, status: "offline" },
@@ -9,10 +14,30 @@ let devices = [
   { name: "Gebze Sunucu", ip: "192.168.1.15", city: "Gebze / Kocaeli", lat: 40.8028, lng: 29.4307, status: "offline" }
 ];
 
+function loadDevices() {
+  try {
+    if (fs.existsSync(DATA_FILE)) {
+      return JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
+    }
+  } catch (e) {
+    console.log("Dosya okunamadi, hazir cihazlar kullaniliyor");
+  }
+  return seedDevices;
+}
+
+function saveDevices(devices) {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  fs.writeFileSync(DATA_FILE, JSON.stringify(devices, null, 2));
+}
+
+let devices = loadDevices();
+saveDevices(devices);
+
 const server = http.createServer((req, res) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   res.setHeader("Access-Control-Allow-Methods", "GET,POST,DELETE,OPTIONS");
+
   if (req.method === "OPTIONS") {
     res.writeHead(204);
     return res.end();
@@ -34,19 +59,20 @@ const server = http.createServer((req, res) => {
     req.on("end", () => {
       const device = JSON.parse(body);
       devices.push(device);
+      saveDevices(devices);
       res.writeHead(201, { "Content-Type": "application/json" });
       res.end(JSON.stringify(device));
     });
     return;
   }
-    if (req.url.startsWith("/api/devices/") && req.method === "DELETE") {
+
+  if (req.url.startsWith("/api/devices/") && req.method === "DELETE") {
     const index = parseInt(req.url.split("/").pop());
     devices.splice(index, 1);
-    if (typeof saveDevices === "function") saveDevices(devices);
+    saveDevices(devices);
     res.writeHead(200, { "Content-Type": "application/json" });
     return res.end(JSON.stringify({ ok: true }));
   }
-
 
   res.writeHead(404, { "Content-Type": "application/json" });
   res.end(JSON.stringify({ error: "not found" }));
