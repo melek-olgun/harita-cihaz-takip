@@ -12,8 +12,7 @@ let devices = [
 const server = http.createServer((req, res) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
-
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,DELETE,OPTIONS");
   if (req.method === "OPTIONS") {
     res.writeHead(204);
     return res.end();
@@ -40,6 +39,14 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
+    if (req.url.startsWith("/api/devices/") && req.method === "DELETE") {
+    const index = parseInt(req.url.split("/").pop());
+    devices.splice(index, 1);
+    if (typeof saveDevices === "function") saveDevices(devices);
+    res.writeHead(200, { "Content-Type": "application/json" });
+    return res.end(JSON.stringify({ ok: true }));
+  }
+
 
   res.writeHead(404, { "Content-Type": "application/json" });
   res.end(JSON.stringify({ error: "not found" }));

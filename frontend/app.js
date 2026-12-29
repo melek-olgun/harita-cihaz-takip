@@ -1,9 +1,9 @@
 let devices = [];
-const API_URL = "http://localhost:3000/api/devices";
+const API_URL = "http://localhost:30081/api/devices";
 
 const map = L.map("map").setView([40.75, 29.90], 10);
 L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
-  attribution: "Esri"
+  attribution: "【entity-Esri¦canonical_name=Esri】"
 }).addTo(map);
 
 let markers = [];
@@ -15,7 +15,7 @@ function render() {
   const list = document.getElementById("deviceList");
   list.innerHTML = "";
 
-  devices.forEach(d => {
+  devices.forEach((d, index) => {
     const color = d.status === "online" ? "#22c55e" : "#ef4444";
     const marker = L.circleMarker([d.lat, d.lng], {
       radius: 10, color: "white", weight: 2, fillColor: color, fillOpacity: 1
@@ -27,8 +27,17 @@ function render() {
     const div = document.createElement("div");
     div.className = "device";
     div.innerHTML = `<span class="dot ${d.status}"></span> <b>${d.name}</b>
+      <button class="deleteBtn">Sil</button>
       <div class="small">${d.city} - ${d.ip}</div>`;
     div.onclick = () => { map.setView([d.lat, d.lng], 13); marker.openPopup(); };
+
+    div.querySelector(".deleteBtn").onclick = async e => {
+      e.stopPropagation();
+      if (!confirm(d.name + " silinsin mi?")) return;
+      await fetch(API_URL + "/" + index, { method: "DELETE" });
+      await loadDevices();
+    };
+
     list.appendChild(div);
   });
 
